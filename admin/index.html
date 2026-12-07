@@ -366,10 +366,7 @@ function imgURL(it){
   if (previews[p]) return previews[p];
   if (!p) return NOIMG;
   if (own(p)) return /^(https?:|data:)/.test(p) ? p : ROOT + p;
-  const s = (it.s||[])[0];
-  if (!s) return encodeURI(BASE + p);
-  const i = p.lastIndexOf(".");
-  return encodeURI(BASE + p.slice(0,i) + s + p.slice(i));
+  return ROOT + "img/" + p.replace(/\.[A-Za-z0-9]+$/, "").replace(/\//g, "-") + ".webp";
 }
 
 /* ---------- admin API ----------
