@@ -645,15 +645,17 @@ $("#pick").addEventListener("change", async e => {
   }catch(ex){ alert("تعذّر تجهيز الصورة: " + ex.message); }
 });
 async function shrink(file){
-  const W = 800, H = 600;
+  // Keep the whole photo at its own shape (no cropping); only scale it down
+  // so its longest side is at most 1400px.
+  const MAX = 1400;
   const bmp = await loadBitmap(file);
+  const r = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  const W = Math.round(bmp.width * r), H = Math.round(bmp.height * r);
   const cv = document.createElement("canvas");
   cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
   g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
-  const r = Math.max(W / bmp.width, H / bmp.height);
-  const w = bmp.width * r, h = bmp.height * r;
-  g.drawImage(bmp, (W - w) / 2, (H - h) / 2, w, h);
+  g.drawImage(bmp, 0, 0, W, H);
   let out = cv.toDataURL("image/webp", 0.82);
   if (out.indexOf("data:image/webp") !== 0) out = cv.toDataURL("image/jpeg", 0.85);
   return out;
